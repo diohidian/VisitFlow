@@ -1,14 +1,24 @@
 1. Inisiasi Backend dan frontend
 <!-- inisiasi Backend -->
+Sebelum itu jangan lupa nyalakan mysql nya
+
 ```bash
 cd Backend
 composer install # install package
-Copy-Item .env.example .env #copy .env.example ke .env
+```
+# Buat file .env di global copy isi dari .env.example pindahkan ke .env lalu uncoment
+# DB_HOST=127.0.0.1
+# DB_PORT=3306
+# DB_DATABASE=laravel
+# DB_USERNAME=root
+# DB_PASSWORD=
+
+```bash
 php artisan migrate --seed #migrate sekaligus seeding
 php artisan serve #jalankan backend
 ```
 
-<!-- inisiasi Backend -->
+<!-- inisiasi frontend -->
 ```bash
 cd frontend
 npm install # install package
