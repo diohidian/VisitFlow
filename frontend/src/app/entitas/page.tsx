@@ -1,4 +1,4 @@
-import Entitas from "./Entitas";
+import Entitas from "../../../components/Entitas";
 
 export default function Page() {
   return <Entitas />;

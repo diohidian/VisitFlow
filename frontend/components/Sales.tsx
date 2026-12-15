@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getSales } from "@/../api/api";
 import Icon from "@/../components/Icon";
+import Sidebar from "./Sidebar";
 
 type SalesRecord = {
   id: string;
@@ -55,18 +56,7 @@ export default function Sales() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark"><span>V</span></div>
-          <span>Visit<span>Flow</span></span>
-        </div>
-        <nav className="nav-list" aria-label="Navigasi utama">
-          <Link className="nav-item" href="/"><Icon name="grid"/><span>Beranda</span></Link>
-          <button className="nav-item"><Icon name="building"/><span>Entitas</span></button>
-          <Link className="nav-item active" href="/sales"><Icon name="users"/><span>Sales</span></Link>
-        </nav>
-        <button className="nav-item settings"><Icon name="settings"/><span>Pengaturan</span></button>
-      </aside>
+      <Sidebar></Sidebar>
 
       <main className="main">
         <header className="topbar">

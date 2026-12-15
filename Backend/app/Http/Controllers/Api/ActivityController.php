@@ -57,7 +57,8 @@ class ActivityController extends Controller
     // fungsi untuk menghapus data activity (kunjungan) dari database
     public function delete($id): JsonResponse
     {
-        $data = Activity::findOrFail($id)->destroy();
+        $data = Activity::findOrFail($id);
+        $data->delete();
 
         return response()->json($data);
     }

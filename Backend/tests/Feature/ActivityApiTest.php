@@ -70,3 +70,85 @@ test('activity API names the status field when an update omits it', function () 
 
     $response->assertUnprocessable()->assertJsonValidationErrors('status');
 });
+
+test('activity API returns all activities', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $response = $this->getJson('/api/activity');
+
+    $response
+        ->assertOk()
+        ->assertJsonCount(9)
+        ->assertJsonFragment([
+            'entity_id' => 'ent-001',
+            'status' => Activity::STATUS_NOT_VISITED,
+        ]);
+});
+
+test('activity API rejects 422 when required fields are missing', function () {
+    $response = $this->postJson('/api/activity', []);
+
+    $response
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors([
+            'entity_id',
+            'sales_id',
+            'visit_date',
+            'segment',
+            'status',
+        ]);
+});
+
+test('activity API rejects 422 for an unknown entity', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $response = $this->postJson('/api/activity', [
+        'entity_id' => 'ent-unknown',
+        'sales_id' => '00000000-0000-0000-0000-000000000001',
+        'visit_date' => '2026-05-01',
+        'segment' => 'B2G',
+        'status' => Activity::STATUS_NOT_VISITED,
+    ]);
+
+    $response
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors('entity_id');
+});
+
+test('activity API rejects 422 for invalid segment and status values', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $response = $this->postJson('/api/activity', [
+        'entity_id' => 'ent-001',
+        'sales_id' => '00000000-0000-0000-0000-000000000001',
+        'visit_date' => '2026-05-02',
+        'segment' => 'INVALID',
+        'status' => 'INVALID',
+    ]);
+
+    $response
+        ->assertUnprocessable()
+        ->assertJsonValidationErrors(['segment', 'status']);
+});
+
+test('activity API deletes an existing activity', function () {
+    $this->seed(DatabaseSeeder::class);
+    $activity = Activity::query()
+        ->where('entity_id', 'ent-001')
+        ->firstOrFail();
+
+    $response = $this->deleteJson("/api/activity/{$activity->id}");
+
+    $response->assertOk()->assertJsonPath('id', $activity->id);
+    $this->assertDatabaseMissing('activities', ['id' => $activity->id]);
+});
+
+test('activity API returns 404 for deleting an unknown activity', function () {
+    $this->seed(DatabaseSeeder::class);
+
+    $response = $this->deleteJson(
+        '/api/activity/ffffffff-ffff-4fff-8fff-ffffffffffff'
+    );
+
+    $response->assertNotFound();
+});

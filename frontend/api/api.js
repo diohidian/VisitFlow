@@ -24,6 +24,12 @@ export const updateActivityStatus = async (id, status) => {
     return data
 }
 
+// Api untuk menghapus data activity
+export const deleteActivity = async (id) => {
+    const data = await api.delete(`/api/activity/${id}`);
+    return data
+}
+
 // Api untuk get semua data entity entity
 export const getEntity = async () => {
     const data = await api.get("/api/entity");

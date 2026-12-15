@@ -23,7 +23,7 @@ class AuthController extends Controller
             ]);
         }
 
-        if ( $user->role !== 'ADMIN' ) {
+        if ($user->role !== 'ADMIN') {
             throw ValidationException::withMessages([
                 'email' => ['Anda tidak memiliki akses ke aplikasi ini.'],
             ]);

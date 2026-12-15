@@ -18,7 +18,7 @@ test('sales API only returns active users with the sales role', function () {
         'email' => 'inactive-sales@visitflow.test',
         'password' => 'password',
     ]);
-    $inactiveSales->id = '00000000-0000-0000-0000-000000000003';
+    $inactiveSales->id = 'ffffffff-ffff-4fff-8fff-ffffffffffff';
     $inactiveSales->role = 'SALES';
     $inactiveSales->is_active = false;
     $inactiveSales->save();

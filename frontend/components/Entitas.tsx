@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { getEntity } from "@/../api/api";
 import Icon from "@/../components/Icon";
+import Sidebar from "./Sidebar";
 
 type Entity = {
   id: string;
@@ -62,18 +63,7 @@ export default function Entitas() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark"><span>V</span></div>
-          <span>Visit<span>Flow</span></span>
-        </div>
-        <nav className="nav-list" aria-label="Navigasi utama">
-          <Link className="nav-item" href="/"><Icon name="grid"/><span>Beranda</span></Link>
-          <Link className="nav-item active" href="/entitas"><Icon name="building"/><span>Entitas</span></Link>
-          <Link className="nav-item" href="/sales"><Icon name="users"/><span>Sales</span></Link>
-        </nav>
-        <button className="nav-item settings"><Icon name="settings"/><span>Pengaturan</span></button>
-      </aside>
+      <Sidebar></Sidebar>
 
       <main className="main">
         <header className="topbar">

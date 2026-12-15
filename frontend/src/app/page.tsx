@@ -2,10 +2,11 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { getActivity, getEntity, getSales, storeActivity, updateActivityStatus } from "@/../api/api"
+import { deleteActivity as deleteActivityRequest, getActivity, getEntity, getSales, storeActivity, updateActivityStatus } from "@/../api/api"
 import Icon from "@/../components/Icon";
 import { useRouter } from "next/navigation";
 import { dataCookie, deleteCookie } from "../../utils/cookie";
+import Sidebar from "../../components/Sidebar";
 
 
 
@@ -127,6 +128,7 @@ export default function Home() {
   const [statusError, setStatusError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false);
+  const [deletingActivityId, setDeletingActivityId] = useState<string | null>(null);
   const [profile, setProfile] = useState<{ name: string; role: string } | null>(null);
   const router = useRouter();
 
@@ -179,6 +181,7 @@ export default function Home() {
 
   const visited = activities.filter((item) => item.status === "VISITED").length;
   const notVisited = activities.length - visited;
+  const salesLength = sales.length;
 
   function resetFilters() {
     setSearch("");
@@ -201,6 +204,12 @@ export default function Home() {
 
 // fungsi untuk tampilan bar Visited atau Not Visited
   async function updateStatus(activity: Activity) {
+    if (!hasValidUserDataCookie()) {
+      deleteCookie("userData");
+      router.push("/login");
+      return;
+    }
+
     const nextStatus = activity.status === "VISITED" ? "NOT_VISITED" : "VISITED";
 
     setStatusError("");
@@ -214,6 +223,28 @@ export default function Home() {
       setStatusError("Status kunjungan gagal diperbarui. Silakan coba lagi.");
     } finally {
       setIsUpdatingStatus(false);
+    }
+  }
+
+  async function deleteActivity(activity: Activity) {
+    if (!hasValidUserDataCookie()) {
+      deleteCookie("userData");
+      router.push("/login");
+      return;
+    }
+
+    if (!window.confirm(`Hapus rencana kunjungan untuk ${activity.entity}?`)) return;
+
+    setStatusError("");
+    setDeletingActivityId(activity.id);
+    try {
+      await deleteActivityRequest(activity.id);
+      setActivities((items) => items.filter((item) => item.id !== activity.id));
+    } catch (cause) {
+      console.error("Failed to delete visit plan", cause);
+      setStatusError("Rencana kunjungan gagal dihapus. Silakan coba lagi.");
+    } finally {
+      setDeletingActivityId(null);
     }
   }
 
@@ -267,18 +298,7 @@ export default function Home() {
 
   return (
     <div className="app-shell">
-      <aside className="sidebar">
-        <div className="brand">
-          <div className="brand-mark"><span>V</span></div>
-          <span>Visit<span>Flow</span></span>
-        </div>
-        <nav className="nav-list" aria-label="Navigasi utama">
-          <button className="nav-item active"><Icon name="grid"/><span>Beranda</span></button>
-          <Link className="nav-item" href="/entitas"><Icon name="building"/><span>Entitas</span></Link>
-          <Link className="nav-item" href="/sales"><Icon name="users"/><span>Sales</span></Link>
-        </nav>
-        <button className="nav-item settings"><Icon name="settings"/><span>Pengaturan</span></button>
-      </aside>
+      <Sidebar></Sidebar>
 
       <main className="main">
         <header className="topbar">
@@ -315,7 +335,7 @@ export default function Home() {
             </article>
             <article className="summary-card purple">
               <div className="summary-icon"><Icon name="users" size={20}/></div>
-              <div><span>Pengguna aktif</span><strong>3</strong><small>Tim lapangan</small></div>
+              <div><span>sales aktif</span><strong>{salesLength}</strong><small>Tim lapangan</small></div>
             </article>
           </div>
 
@@ -354,7 +374,7 @@ export default function Home() {
                         <td>{formatDate(item.date)}</td>
                         <td><div className="sales-cell"><div className="mini-avatar">{item.sales.split(" ").map((n) => n[0]).join("")}</div>{item.sales}</div></td>
                         <td><button className={`status-tag ${item.status === "VISITED" ? "visited" : "pending"}`} onClick={() => updateStatus(item)} disabled={isUpdatingStatus} title="Ubah status"><span></span>{item.status === "VISITED" ? "Visited" : "Not visited"}</button></td>
-                        <td><button className="row-button" aria-label={`Buka ${item.entity}`}><Icon name="chevron" size={16}/></button></td>
+                        <td><button className="primary-button" onClick={() => deleteActivity(item)} disabled={deletingActivityId === item.id} aria-label={`Hapus kunjungan ${item.entity}`}>{deletingActivityId === item.id ? "Menghapus..." : "Delete"}</button></td>
                       </tr>
                     ))}
                   </tbody>
