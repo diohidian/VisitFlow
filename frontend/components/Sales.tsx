@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getSales } from "@/../api/api";
 import Icon from "@/../components/Icon";
 import Sidebar from "./Sidebar";
+import { authToken, deleteCookie } from "../utils/cookie";
 
 type SalesRecord = {
   id: string;
@@ -23,12 +25,19 @@ function initials(name: string) {
 }
 
 export default function Sales() {
+  const router = useRouter();
   const [sales, setSales] = useState<SalesRecord[]>([]);
   const [search, setSearch] = useState("");
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!authToken()) {
+      deleteCookie("userData");
+      router.replace("/login");
+      return;
+    }
+
     getSales()
       .then((response) => {
         if (!Array.isArray(response.data)) {
@@ -45,7 +54,7 @@ export default function Sales() {
         setError("Data sales gagal dimuat. Silakan coba lagi.");
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [router]);
 
   const filteredSales = useMemo(() => {
     const query = search.trim().toLowerCase();

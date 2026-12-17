@@ -80,3 +80,45 @@ test('login API rejects 422 for missing email and password', function () {
         ->assertUnprocessable()
         ->assertJsonValidationErrors(['email', 'password']);
 });
+
+test('dashboard data remains accessible without authentication', function () {
+    $this->getJson('/api/dashboard')
+        ->assertOk()
+        ->assertJsonStructure(['activities', 'entities', 'sales']);
+
+    $this->getJson('/api/activity')->assertOk();
+});
+
+test('sales, entity, and visit changes require authentication', function () {
+    $admin = new User([
+        'name' => 'Admin VisitFlow',
+        'email' => 'admin@visitflow.test',
+        'password' => 'password',
+    ]);
+    $admin->id = '3333';
+    $admin->role = 'ADMIN';
+    $admin->is_active = true;
+    $admin->save();
+
+    $this->postJson('/api/activity')->assertUnauthorized();
+    $this->putJson('/api/activity/not-a-real-activity', ['status' => 'VISITED'])->assertUnauthorized();
+    $this->deleteJson('/api/activity/not-a-real-activity')->assertUnauthorized();
+    $this->getJson('/api/entity')->assertUnauthorized();
+    $this->getJson('/api/sales')->assertUnauthorized();
+
+    $token = $admin->createToken('test-token')->plainTextToken;
+
+    $this->withToken($token)->getJson('/api/entity')->assertOk();
+    $this->withToken($token)->getJson('/api/sales')->assertOk();
+
+    $this->withToken($token)
+        ->getJson('/api/me')
+        ->assertOk()
+        ->assertJsonPath('email', 'admin@visitflow.test');
+
+    $this->withToken($token)
+        ->postJson('/api/logout')
+        ->assertOk();
+
+    $this->assertDatabaseCount('personal_access_tokens', 0);
+});

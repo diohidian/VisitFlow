@@ -2,7 +2,7 @@
 
 import { FormEvent, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { deleteActivity as deleteActivityRequest, getActivity, getEntity, getSales, storeActivity, updateActivityStatus } from "@/../api/api"
+import { deleteActivity as deleteActivityRequest, getDashboardData, storeActivity, updateActivityStatus } from "@/../api/api"
 import Icon from "@/../components/Icon";
 import { useRouter } from "next/navigation";
 import { dataCookie, deleteCookie } from "../../utils/cookie";
@@ -85,14 +85,10 @@ function hasValidUserDataCookie(): boolean {
 }
 
 async function fetchActivityData() {
-  const [activityResponse, entityResponse, salesResponse] = await Promise.all([
-    getActivity(),
-    getEntity(),
-    getSales(),
-  ]);
-  const activityRows: ApiActivity[] = activityResponse.data;
-  const entityRows: Entity[] = entityResponse.data;
-  const salesRows: Sales[] = salesResponse.data;
+  const dashboardResponse = await getDashboardData();
+  const activityRows: ApiActivity[] = dashboardResponse.data.activities;
+  const entityRows: Entity[] = dashboardResponse.data.entities;
+  const salesRows: Sales[] = dashboardResponse.data.sales;
   const entitiesById = new Map(entityRows.map((entity) => [entity.id, entity]));
 
   return {

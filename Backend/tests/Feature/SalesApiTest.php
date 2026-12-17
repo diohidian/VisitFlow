@@ -23,11 +23,17 @@ test('sales API only returns active users with the sales role', function () {
     $inactiveSales->is_active = false;
     $inactiveSales->save();
 
-    $response = $this->getJson('/api/sales');
+    $adminToken = User::query()
+        ->where('role', 'ADMIN')
+        ->firstOrFail()
+        ->createToken('sales-api-test')
+        ->plainTextToken;
+
+    $response = $this->withToken($adminToken)->getJson('/api/sales');
 
     $response->assertOk()->assertExactJson([
         [
-            'id' => '00000000-0000-0000-0000-000000000001',
+            'id' => '01',
             'name' => 'Demo Sales',
         ],
     ]);

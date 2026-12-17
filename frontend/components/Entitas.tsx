@@ -2,9 +2,11 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { getEntity } from "@/../api/api";
 import Icon from "@/../components/Icon";
 import Sidebar from "./Sidebar";
+import { authToken, deleteCookie } from "../utils/cookie";
 
 type Entity = {
   id: string;
@@ -26,6 +28,7 @@ function initials(name: string) {
 }
 
 export default function Entitas() {
+  const router = useRouter();
   const [entities, setEntities] = useState<Entity[]>([]);
   const [search, setSearch] = useState("");
   const [segment, setSegment] = useState("ALL");
@@ -33,6 +36,12 @@ export default function Entitas() {
   const [error, setError] = useState("");
 
   useEffect(() => {
+    if (!authToken()) {
+      deleteCookie("userData");
+      router.replace("/login");
+      return;
+    }
+
     getEntity()
       .then((response) => {
         if (!Array.isArray(response.data)) {
@@ -45,7 +54,7 @@ export default function Entitas() {
         setError("Data entitas gagal dimuat. Silakan coba lagi.");
       })
       .finally(() => setIsLoading(false));
-  }, []);
+  }, [router]);
 
   const filteredEntities = useMemo(() => {
     const query = search.trim().toLowerCase();

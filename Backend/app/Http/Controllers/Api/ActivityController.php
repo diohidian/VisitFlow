@@ -26,7 +26,7 @@ class ActivityController extends Controller
             'entity_id' => ['required', 'string', 'exists:entities,id'],
             'sales_id' => [
                 'required',
-                'uuid',
+                'string',
                 Rule::exists('users', 'id')->where(function (QueryBuilder $query): void {
                     $query->where('role', 'SALES')->where('is_active', true);
                 }),

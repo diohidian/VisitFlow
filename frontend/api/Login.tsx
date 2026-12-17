@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import type { FormEvent } from "react";
+import axios from "axios";
 import { loginAdmin } from "@/../api/api";
 import { storeCookie } from "../utils/cookie";
 import { useRouter } from "next/navigation";
@@ -28,7 +29,16 @@ export default function Login() {
       }
     } catch (err) {
       console.error("Login failed:", err);
-      setNotice("Login gagal. Silakan periksa email dan kata sandi Anda.");
+      if (axios.isAxiosError<{ message?: string; errors?: Record<string, string[]> }>(err)) {
+        const responseData = err.response?.data;
+        setNotice(
+          responseData?.errors?.email?.[0]
+            ?? responseData?.message
+            ?? "Login gagal. Silakan periksa email dan kata sandi Anda.",
+        );
+      } else {
+        setNotice("Login gagal. Silakan periksa koneksi dan coba lagi.");
+      }
     }
   };
 
